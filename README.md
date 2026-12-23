@@ -142,55 +142,45 @@ faithfulness:
 
 ## Results
 
-### Summary
+### Historical retrieval-only benchmark
 
-*(Auto-generated from `results/summary.csv`)*
+The saved evaluation contains 31 questions across eight retrieval configurations (248 per-question records), including 26 with reference evidence and five unanswerable controls. These figures are taken from [results/summary.csv](results/summary.csv) and checked against [results/per_question.csv](results/per_question.csv). All records in this run are marked `retrieval_only`.
 
-```markdown
-| config                  | recall@1 | recall@3 | recall@5 | recall@10 | mrr    | faithfulness | hallucination | latency |
-|-------------------------|----------|----------|----------|-----------|--------|--------------|---------------|---------|
-| fixed_dense_rerank0     | 0.0000   | 0.0000   | 0.0000   | 0.0000    | 0.0000 | —            | —             | —       |
-| fixed_dense_rerank1     | 0.0000   | 0.0000   | 0.0000   | 0.0000    | 0.0000 | —            | —             | —       |
-| fixed_hybrid_rerank0    | 0.0000   | 0.0000   | 0.0000   | 0.0000    | 0.0000 | —            | —             | —       |
-| fixed_hybrid_rerank1    | 0.0000   | 0.0000   | 0.0000   | 0.0000    | 0.0000 | —            | —             | —       |
-| semantic_dense_rerank0  | 0.0323   | 0.0323   | 0.0323   | 0.0323    | 0.0323 | —            | —             | —       |
-| semantic_dense_rerank1  | 0.0323   | 0.0323   | 0.0323   | 0.0323    | 0.0323 | —            | —             | —       |
-| semantic_hybrid_rerank0 | 0.0323   | 0.0323   | 0.0323   | 0.0323    | 0.0323 | —            | —             | —       |
-| semantic_hybrid_rerank1 | 0.0323   | 0.0323   | 0.0323   | 0.0323    | 0.0323 | —            | —             | —       |
-```
+| Configuration | Recall@1 | Recall@3 | Recall@5 | Recall@10 | MRR |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| `fixed_dense_rerank0` | 0.4194 | 0.4839 | 0.5161 | 0.5806 | 0.4645 |
+| `fixed_dense_rerank1` | 0.6129 | 0.6774 | 0.6774 | 0.6774 | 0.6452 |
+| `fixed_hybrid_rerank0` | 0.5806 | 0.6774 | 0.7097 | 0.8065 | 0.6420 |
+| `fixed_hybrid_rerank1` | 0.6774 | 0.7742 | 0.7742 | 0.8065 | 0.7312 |
+| `semantic_dense_rerank0` | 0.3871 | 0.5161 | 0.5161 | 0.5806 | 0.4552 |
+| `semantic_dense_rerank1` | 0.5806 | 0.6452 | 0.6452 | 0.6452 | 0.6129 |
+| `semantic_hybrid_rerank0` | 0.5484 | 0.6129 | 0.6774 | 0.7742 | 0.6068 |
+| `semantic_hybrid_rerank1` | 0.6774 | 0.7742 | 0.7742 | 0.8065 | 0.7304 |
 
-> **Note**: Current recall is low because the corpus hasn't been rebuilt with the new filters (year_min, primary category, keywords). Run the full pipeline to rebuild.
+**Key finding:** with fixed chunking, dense retrieval without reranking found reference evidence in the top five for **16/31 questions (51.6%)**. Hybrid retrieval without reranking reached **22/31 (71.0%)**, and hybrid retrieval with reranking reached **24/31 (77.4%)**. The fixed and semantic hybrid-reranked configurations both reached 24/31.
 
-### Ablation Study
+Here Recall@k is the fraction of questions for which at least one relevant chunk appears among the top k retrieved chunks. Relevance requires the same paper ID and at least 60% overlap of the reference passage's unique tokens, as implemented in [src/evaluation.py](src/evaluation.py). The denominator includes the five unanswerable controls, which are retrieval misses by construction; this is not a measure of abstention.
 
-*(Auto-generated from `results/ablation.md`)*
+**Scope:** this is a historical retrieval-only run, not a measurement of answer correctness, hallucination rate, claim-verifier faithfulness or end-to-end latency. Zero-valued generation metrics in the summary CSV are placeholders for unmeasured metrics, not observed scores.
 
-```markdown
-## 1. Chunking Strategy (fixed vs semantic)
+**Reproducibility:** the saved answerable gold questions reference papers from 2010–2018, whereas the current download configuration uses `year_min: 2022`. Rebuilding from the current filters alone cannot reproduce this historical benchmark. Reuse the historical corpus/index if available, or construct and label a new benchmark matched to the new corpus; do not compare the two runs as though the corpus were identical.
 
-| chunking   |   recall@1 |   recall@3 |   recall@5 |   recall@10 |    mrr |   faithfulness |   hallucination |   answer_relevance |   answer_correctness |   latency |
-|:-----------|-----------:|-----------:|-----------:|------------:|-------:|---------------:|----------------:|-------------------:|---------------------:|----------:|
-| fixed      |     0.0000 |     0.0000 |     0.0000 |      0.0000 | 0.0000 |            nan |             nan |                nan |                  nan |       nan |
-| semantic   |     0.0323 |     0.0323 |     0.0323 |      0.0323 | 0.0323 |            nan |             nan |                nan |                  nan |       nan |
+### Ablation Study (historical retrieval only)
 
-## 2. Retrieval Method (dense vs hybrid)
+Each row averages the four configurations that share the indicated setting, using the saved per-question records. These are descriptive comparisons, not statistical significance tests.
 
-| retrieval   |   recall@1 |   recall@3 |   recall@5 |   recall@10 |    mrr |   faithfulness |   hallucination |   answer_relevance |   answer_correctness |   latency |
-|:------------|-----------:|-----------:|-----------:|------------:|-------:|---------------:|----------------:|-------------------:|---------------------:|----------:|
-| dense       |     0.0161 |     0.0161 |     0.0161 |      0.0161 | 0.0161 |            nan |             nan |                nan |                  nan |       nan |
-| hybrid      |     0.0161 |     0.0161 |     0.0161 |      0.0161 | 0.0161 |            nan |             nan |                nan |                  nan |       nan |
+| Configuration | Recall@1 | Recall@3 | Recall@5 | Recall@10 | MRR |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Fixed chunking | 0.5726 | 0.6532 | 0.6694 | 0.7177 | 0.6207 |
+| Semantic chunking | 0.5484 | 0.6371 | 0.6532 | 0.7016 | 0.6013 |
+| Dense retrieval | 0.5000 | 0.5806 | 0.5887 | 0.6210 | 0.5444 |
+| Hybrid retrieval | 0.6210 | 0.7097 | 0.7339 | 0.7984 | 0.6776 |
+| Reranking disabled | 0.4839 | 0.5726 | 0.6048 | 0.6855 | 0.5421 |
+| Reranking enabled | 0.6371 | 0.7177 | 0.7177 | 0.7339 | 0.6799 |
 
-## 3. Reranking (off vs on)
+### Human Agreement (separate preliminary labelling exercise)
 
-| rerank   |   recall@1 |   recall@3 |   recall@5 |   recall@10 |    mrr |   faithfulness |   hallucination |   answer_relevance |   answer_correctness |   latency |
-|:---------|-----------:|-----------:|-----------:|------------:|-------:|---------------:|----------------:|-------------------:|---------------------:|----------:|
-| rerank0  |     0.0161 |     0.0161 |     0.0161 |      0.0161 | 0.0161 |            nan |             nan |                nan |                  nan |       nan |
-| rerank1  |     0.0161 |     0.0161 |     0.0161 |      0.0161 | 0.0161 |            nan |             nan |                nan |                  nan |       nan |
-```
-
-### Human Agreement
-
-*(Auto-generated from `results/human_agreement.md`)*
+*Previously reported human-label agreement; this is separate from the retrieval-only benchmark above and is not a claim that the answer or verifier is 58.1% accurate.*
 
 ```markdown
 ## Human Agreement on Faithfulness Labels
